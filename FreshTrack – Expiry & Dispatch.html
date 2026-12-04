@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshTrack – Expiry & Dispatch</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6fa;--card:#fff;--ink:#1b2433;--mute:#64708a;--line:#e0e5ee;--brand:#1f4fd8;--brand-ink:#fff;
+--red:#c9372c;--redbg:#fdeceb;--amb:#b45f06;--ambbg:#fff2dc;--grn:#1b7f5c;--grnbg:#e2f4ec;--side:linear-gradient(180deg,#0f1f3d,#16305f)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1420;--card:#161d2c;--ink:#e8edf7;--mute:#94a0b8;--line:#26314a;--brand:#6b9bff;--brand-ink:#07122b;--red:#ff8d84;--redbg:#3a1a1a;--amb:#f2b45a;--ambbg:#3a2a10;--grn:#5fd1a3;--grnbg:#12332a;--side:#0a0f1a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1420;--card:#161d2c;--ink:#e8edf7;--mute:#94a0b8;--line:#26314a;--brand:#6b9bff;--brand-ink:#07122b;--red:#ff8d84;--redbg:#3a1a1a;--amb:#f2b45a;--ambbg:#3a2a10;--grn:#5fd1a3;--grnbg:#12332a;--side:#0a0f1a}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI","Noto Sans","Noto Sans Devanagari","Noto Sans Telugu","Noto Naskh Arabic",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:var(--side);color:#e8f3ec;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{font-size:22px;font-weight:700;margin:0 8px 16px;letter-spacing:.2px}
+.logo small{display:block;font-size:12px;font-weight:400;opacity:.7}
+.nav{background:none;border:0;color:inherit;text-align:start;font:inherit;padding:11px 12px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.nav:hover{background:#ffffff18}.nav.on{background:#ffffff26;font-weight:600}
+.tools{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+select,input,button{font:inherit;color:inherit}
+select,input{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%}
+aside select{background:#ffffff1c;color:#fff;border-color:#ffffff33}aside select option{color:#000}
+button.b{background:var(--brand);color:var(--brand-ink);border:0;border-radius:9px;padding:10px 16px;font-weight:600;cursor:pointer}
+button.b.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+aside button.b.g{color:#e8f3ec;border-color:#ffffff33}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+main{padding:26px;max-width:1100px;width:100%}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}.sub{color:var(--mute);margin:0 0 22px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi b{display:block;font-size:34px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
+.kpi.r b{color:var(--red)}.kpi.a b{color:var(--amb)}.kpi.g b{color:var(--grn)}
+.two{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.bar{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;min-width:3px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 5px}
+.form{max-width:480px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;font-size:15px}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.tag{padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap}
+.t-expired,.t-critical{background:var(--redbg);color:var(--red)}.t-soon{background:var(--ambbg);color:var(--amb)}.t-ok{background:var(--grnbg);color:var(--grn)}
+.dq{width:84px;padding:7px}
+.empty{color:var(--mute);padding:22px 4px}
+.err{display:none;color:var(--red);background:var(--redbg);border:1px solid var(--red);border-radius:9px;padding:10px 12px;margin-top:12px;font-size:14px}.err.on{display:block}
+.col{display:flex;align-items:flex-end;gap:8px;height:170px}
+.col div{flex:1;text-align:center;font-size:12px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.col i{display:block;border-radius:6px 6px 0 0;min-height:3px;margin:3px 0}.col b{color:var(--ink);font-size:14px}
+.btn-s{padding:6px 10px;font-size:13px;border-radius:8px}.lock{color:var(--red);font-weight:600}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90%}
+#toast.show{opacity:1}#toast.err{background:var(--red);color:#fff}
+.pt{display:flex;gap:10px;align-items:center}.pt small{display:block;color:var(--mute);font-size:12px}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:24px;flex:none}
+.mini{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mini .pt{flex:1}
+.card.kpi{border-top:4px solid var(--brand)}.card.kpi.r{border-top-color:var(--red)}.card.kpi.a{border-top-color:var(--amb)}.card.kpi.g{border-top-color:var(--grn)}
+body{background:var(--bg)}
+@media(max-width:780px){
+.app{grid-template-columns:1fr}
+aside{flex-direction:row;flex-wrap:wrap;padding:12px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{margin:0 10px 0 0;font-size:18px}.logo small{display:none}
+.nav{padding:8px 10px}.tools{margin:0;flex-direction:row;width:100%}
+.two{grid-template-columns:1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="logo">🥬 FreshTrack<small data-i="tag"></small></div>
+ <button class="nav on" data-v="dash"><span>📊</span><span data-i="nDash"></span></button>
+ <button class="nav" data-v="add"><span>➕</span><span data-i="nAdd"></span></button>
+ <button class="nav" data-v="disp"><span>🚚</span><span data-i="nDisp"></span></button>
+ <button class="nav" data-v="led"><span>📒</span><span data-i="nLedger"></span></button>
+ <button class="nav" data-v="quar"><span>🧪</span><span data-i="nQuar"></span></button>
+ <button class="nav" data-v="aud"><span>🛡️</span><span data-i="nAudit"></span></button>
+ <button class="nav" data-v="th"><span>⚙️</span><span data-i="nTh"></span></button>
+ <button class="nav" data-v="stf"><span>👤</span><span data-i="nStaff"></span></button>
+ <div class="tools">
+  <div id="who" style="font-size:13px;opacity:.9"></div><input id="opc" placeholder="Staff code e.g. STF-101" aria-label="Staff code" style="background:#ffffff1c;color:#fff;border-color:#ffffff33"><button class="b g" id="signin">Sign in</button>
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="ur">اردو</option><option value="es">Español</option></select>
+  <button class="b g" id="theme">◐</button>
+  <button class="b g" id="reset" data-i="reset"></button>
+ </div>
+</aside>
+<main>
+ <section id="v-dash">
+  <h1 data-i="nDash"></h1><p class="sub" data-i="dSub"></p>
+  <div class="grid" id="kpis"></div>
+  <div class="two" style="margin-bottom:14px"><div class="card"><h2 data-i="hTitle"></h2><div id="hor"></div></div><div class="card"><h2 data-i="fTitle"></h2><div id="fq"></div></div></div>
+  <div class="card" style="margin-bottom:14px"><h2 data-i="catTitle"></h2><div id="cat"></div></div>
+  <div class="two"><div class="card"><h2 data-i="byStatus"></h2><div id="bars"></div></div>
+  <div class="card"><h2 data-i="recent"></h2><div id="log"></div></div></div>
+  <div class="two" style="margin-top:14px"><div class="card"><h2 data-i="topSell"></h2><div id="top"></div></div><div class="card"><h2 data-i="riskTitle"></h2><div id="risk"></div></div></div>
+ </section>
+ <section id="v-add" hidden>
+  <h1 data-i="nAdd"></h1><p class="sub" data-i="aSub"></p>
+  <div class="card form">
+   <label for="p" data-i="product"></label><input id="p" maxlength="60" list="pl">
+   <datalist id="pl"><option value="Basmati Rice"><option value="Milk 1L"><option value="Paneer"><option value="Toor Dal"></datalist>
+   <label for="ct" data-i="cat"></label><select id="ct"><option>Dairy</option><option>Bakery</option><option>Beverages</option><option>Snacks</option><option>Grains & Pulses</option><option>Produce</option><option>Frozen</option><option>General</option></select>
+   <label for="br" data-i="brand"></label><input id="br" maxlength="40" placeholder="Amul, Britannia, Parle…">
+   <label for="ic" data-i="icon"></label><select id="ic"><option>🥛</option><option>🧀</option><option>🍞</option><option>🍚</option><option>🫘</option><option>🧃</option><option>🍪</option><option>🧈</option><option>🍎</option><option>🥫</option><option>🛒</option></select>
+   <label for="q" data-i="qty"></label><input id="q" type="number" min="1" step="1">
+   <label for="sl" data-i="sales"></label><input id="sl" type="number" min="0" value="5">
+   <label for="e" data-i="expiry"></label><input id="e" type="date">
+   <p style="margin:18px 0 0"><button class="b" id="save" data-i="register"></button></p><div class="err" id="aerr" role="alert"></div>
+  </div>
+ </section>
+ <section id="v-disp" hidden>
+  <h1 data-i="nDisp"></h1><p class="sub" data-i="xSub"></p>
+  <div class="row"><span data-i="within"></span>
+   <button class="chip" data-d="3">3</button><button class="chip" data-d="7">7</button><button class="chip" data-d="15">15</button><button class="chip" data-d="30">30</button>
+   <input id="days" type="number" min="0" style="width:90px" aria-label="days"><span data-i="days"></span>
+   <label style="margin:0 0 0 12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="all" style="width:auto"><span data-i="showAll"></span></label>
+  </div>
+  <div class="err" id="derr" role="alert" style="margin:0 0 14px"></div>
+  <div class="card tw" id="tbl"></div>
+ </section>
+<section id="v-led" hidden><h1 data-i="nLedger"></h1><p class="sub" data-i="lSub"></p>
+  <div class="row"><input id="lq" placeholder="Search product, brand, category or batch…" style="max-width:340px"></div>
+  <div class="card tw" id="led"></div></section>
+ <section id="v-quar" hidden><h1 data-i="nQuar"></h1><p class="sub" data-i="qSub"></p>
+  <div class="row"><span>Reason</span><select id="qr" style="width:auto"><option>Expired</option><option>Damaged packaging</option><option>Temperature breach</option><option>Supplier recall</option></select></div>
+  <div class="err" id="qerr" role="alert" style="margin:0 0 14px"></div><div class="card tw" id="qt"></div>
+  <h2 style="margin:22px 0 10px">Spoilage register</h2><div class="card tw" id="sp"></div></section>
+ <section id="v-stf" hidden><h1 data-i="nStaff"></h1><p class="sub" data-i="stSub"></p>
+  <div class="two"><div class="card form" style="max-width:none"><h2>Register staff</h2>
+   <label for="sn">Full name</label><input id="sn" maxlength="60">
+   <label for="sr">Role</label><select id="sr"><option>Warehouse Manager</option><option>Store Keeper</option><option>Dispatch Officer</option><option>Quality Inspector</option></select>
+   <label for="sp2">Mobile number (10 digits)</label><input id="sp2" inputmode="numeric" maxlength="10">
+   <p style="margin:16px 0 0"><button class="b" id="stsave">Register staff</button></p><div class="err" id="sterr" role="alert"></div></div>
+   <div class="card tw" id="stl"></div></div></section>
+ <section id="v-aud" hidden><h1 data-i="nAudit"></h1><p class="sub" data-i="auSub"></p><div class="card tw" id="au"></div></section>
+ <section id="v-th" hidden><h1 data-i="nTh"></h1><p class="sub" data-i="tSub"></p>
+  <div class="card form"><label for="th1">Critical when days left ≤</label><input id="th1" inputmode="numeric">
+   <label for="th2">Expiring soon when days left ≤</label><input id="th2" inputmode="numeric">
+   <label for="th3">Minimum shelf-life (days) required to dispatch</label><input id="th3" inputmode="numeric">
+   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="th4" style="width:auto"> Auto-lock expired batches</label>
+   <p style="margin:16px 0 0"><button class="b" id="thsave" data-i="thSave"></button></p><div class="err" id="therr" role="alert"></div></div></section>
+</main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+/* ---------- translations ---------- */
+const T={
+en:{tag:"Expiry & dispatch",nDash:"Dashboard",nAdd:"Add batch",nDisp:"Expiry & FEFO dispatch",reset:"Reset sample data",dSub:"Stock health at a glance.",byStatus:"Stock by expiry status",recent:"Recent dispatches",aSub:"Register a new stock batch.",xSub:"Dispatch follows FEFO (first expired, first out). Locked, quarantined or too-short-life batches are blocked.",product:"Product",qty:"Quantity",expiry:"Expiry date",register:"Register batch",within:"Expiring within",days:"days",showAll:"Show all batches",kBatches:"Total batches",kUnits:"Units in stock",kNear:"Expiring soon",kExp:"Expired",expired:"Expired",critical:"Critical",soon:"Expiring soon",ok:"Fresh",cProd:"Product",cQty:"Qty",cExp:"Expires",cLeft:"Days left",cSt:"Status",cDisp:"Dispatch",btn:"Dispatch",none:"No batches in this window.",noLog:"Nothing dispatched yet.",dl:"{n} days",today:"Today",ago:"{n} days ago",added:"Batch registered.",bad:"Enter a product, a quantity of 1 or more, and an expiry date.",over:"Cannot dispatch {n} units – only {m} in this batch.",inv:"Enter a quantity of 1 or more.",done:"Dispatched {n} × {p}. Remaining: {r}.",units:"units",brand:"Brand",icon:"Picture",sales:"Average sales per day (units)",kRisk:"Units unlikely to sell in time",topSell:"Best sellers (units/day)",riskTitle:"Sales vs expiry: at-risk stock",cSales:"Sales (7 days)",cRisk:"At risk",perDay:"day",nLedger:"Live inventory ledger",nQuar:"Quarantine & spoilage",nAudit:"Dispatch & audit logs",nTh:"System thresholds",hTitle:"Expiry horizon distribution (units)",fTitle:"FEFO priority dispatch queue",catTitle:"Inventory risk by category (units at risk / units in stock)",cat:"Category",lSub:"Every batch with received, dispatched, written-off and on-hand units. Totals always balance.",qSub:"Isolate doubtful stock and record spoilage. Quarantined and expired batches are locked from dispatch.",auSub:"Append-only record of every action and every rejected input. Entries cannot be edited or deleted.",tSub:"Rules that drive expiry status and dispatch checks.",thSave:"Save thresholds",nStaff:"Staff & access",stSub:"Everyone who enters data needs a staff code. Every action is recorded in the audit log against that code."},
+hi:{tag:"समाप्ति और प्रेषण",nDash:"डैशबोर्ड",nAdd:"बैच जोड़ें",nDisp:"समाप्ति और प्रेषण",reset:"नमूना डेटा रीसेट करें",dSub:"स्टॉक की स्थिति एक नज़र में।",byStatus:"समाप्ति स्थिति के अनुसार स्टॉक",recent:"हाल के प्रेषण",aSub:"नया स्टॉक बैच दर्ज करें।",xSub:"समाप्ति के करीब स्टॉक खोजें और भेजें।",product:"उत्पाद",qty:"मात्रा",expiry:"समाप्ति तिथि",register:"बैच दर्ज करें",within:"इतने दिनों में समाप्त",days:"दिन",showAll:"सभी बैच दिखाएँ",kBatches:"कुल बैच",kUnits:"स्टॉक में इकाइयाँ",kNear:"जल्द समाप्त",kExp:"समाप्त",expired:"समाप्त",critical:"गंभीर",soon:"जल्द समाप्त",ok:"ताज़ा",cProd:"उत्पाद",cQty:"मात्रा",cExp:"समाप्ति",cLeft:"शेष दिन",cSt:"स्थिति",cDisp:"प्रेषण",btn:"भेजें",none:"इस अवधि में कोई बैच नहीं।",noLog:"अभी कुछ नहीं भेजा गया।",dl:"{n} दिन",today:"आज",ago:"{n} दिन पहले",added:"बैच दर्ज हो गया।",bad:"उत्पाद, 1 या अधिक मात्रा और समाप्ति तिथि दर्ज करें।",over:"{n} इकाइयाँ नहीं भेज सकते – इस बैच में केवल {m} हैं।",inv:"1 या अधिक मात्रा दर्ज करें।",done:"{n} × {p} भेजा गया। शेष: {r}।",units:"इकाइयाँ",brand:"ब्रांड",icon:"चित्र",sales:"औसत दैनिक बिक्री (इकाइयाँ)",kRisk:"समय पर न बिकने वाली इकाइयाँ",topSell:"सबसे ज़्यादा बिकने वाले (इकाइयाँ/दिन)",riskTitle:"बिक्री बनाम समाप्ति: जोखिम वाला स्टॉक",cSales:"बिक्री (7 दिन)",cRisk:"जोखिम",perDay:"दिन"},
+te:{tag:"గడువు & డిస్పాచ్",nDash:"డాష్‌బోర్డ్",nAdd:"బ్యాచ్ జోడించండి",nDisp:"గడువు & డిస్పాచ్",reset:"నమూనా డేటా రీసెట్",dSub:"స్టాక్ స్థితి ఒక చూపులో.",byStatus:"గడువు స్థితి ప్రకారం స్టాక్",recent:"ఇటీవలి డిస్పాచ్‌లు",aSub:"కొత్త స్టాక్ బ్యాచ్ నమోదు చేయండి.",xSub:"గడువు దగ్గరలో ఉన్న స్టాక్‌ను కనుగొని పంపండి.",product:"ఉత్పత్తి",qty:"పరిమాణం",expiry:"గడువు తేదీ",register:"బ్యాచ్ నమోదు",within:"ఇన్ని రోజుల్లో గడువు",days:"రోజులు",showAll:"అన్ని బ్యాచ్‌లు చూపండి",kBatches:"మొత్తం బ్యాచ్‌లు",kUnits:"స్టాక్‌లో యూనిట్లు",kNear:"త్వరలో గడువు",kExp:"గడువు ముగిసింది",expired:"గడువు ముగిసింది",critical:"తీవ్రం",soon:"త్వరలో గడువు",ok:"తాజా",cProd:"ఉత్పత్తి",cQty:"పరిమాణం",cExp:"గడువు",cLeft:"మిగిలిన రోజులు",cSt:"స్థితి",cDisp:"డిస్పాచ్",btn:"పంపండి",none:"ఈ వ్యవధిలో బ్యాచ్‌లు లేవు.",noLog:"ఇంకా ఏదీ పంపలేదు.",dl:"{n} రోజులు",today:"ఈ రోజు",ago:"{n} రోజుల క్రితం",added:"బ్యాచ్ నమోదైంది.",bad:"ఉత్పత్తి, 1 లేదా అంతకంటే ఎక్కువ పరిమాణం, గడువు తేదీ ఇవ్వండి.",over:"{n} యూనిట్లు పంపలేరు – ఈ బ్యాచ్‌లో {m} మాత్రమే ఉన్నాయి.",inv:"1 లేదా అంతకంటే ఎక్కువ పరిమాణం ఇవ్వండి.",done:"{n} × {p} పంపబడింది. మిగిలినవి: {r}.",units:"యూనిట్లు",brand:"బ్రాండ్",icon:"చిత్రం",sales:"రోజువారీ సగటు అమ్మకాలు (యూనిట్లు)",kRisk:"సమయానికి అమ్ముడుకాని యూనిట్లు",topSell:"అత్యధికంగా అమ్ముడయ్యేవి (యూనిట్లు/రోజు)",riskTitle:"అమ్మకాలు vs గడువు: ప్రమాదంలో స్టాక్",cSales:"అమ్మకాలు (7 రోజులు)",cRisk:"ప్రమాదం",perDay:"రోజు"},
+ur:{tag:"میعاد اور ڈسپیچ",nDash:"ڈیش بورڈ",nAdd:"بیچ شامل کریں",nDisp:"میعاد اور ڈسپیچ",reset:"نمونہ ڈیٹا ری سیٹ",dSub:"اسٹاک کی صورتحال ایک نظر میں۔",byStatus:"میعاد کی حالت کے مطابق اسٹاک",recent:"حالیہ ڈسپیچ",aSub:"نیا اسٹاک بیچ درج کریں۔",xSub:"میعاد کے قریب اسٹاک تلاش کریں اور بھیجیں۔",product:"پروڈکٹ",qty:"مقدار",expiry:"تاریخِ میعاد",register:"بیچ درج کریں",within:"اتنے دنوں میں ختم",days:"دن",showAll:"تمام بیچ دکھائیں",kBatches:"کل بیچ",kUnits:"اسٹاک میں یونٹ",kNear:"جلد ختم",kExp:"ختم شدہ",expired:"ختم شدہ",critical:"نازک",soon:"جلد ختم",ok:"تازہ",cProd:"پروڈکٹ",cQty:"مقدار",cExp:"میعاد",cLeft:"باقی دن",cSt:"حالت",cDisp:"ڈسپیچ",btn:"بھیجیں",none:"اس مدت میں کوئی بیچ نہیں۔",noLog:"ابھی تک کچھ نہیں بھیجا گیا۔",dl:"{n} دن",today:"آج",ago:"{n} دن پہلے",added:"بیچ درج ہو گیا۔",bad:"پروڈکٹ، 1 یا زیادہ مقدار اور تاریخِ میعاد درج کریں۔",over:"{n} یونٹ نہیں بھیج سکتے – اس بیچ میں صرف {m} ہیں۔",inv:"1 یا زیادہ مقدار درج کریں۔",done:"{n} × {p} بھیجا گیا۔ باقی: {r}۔",units:"یونٹ",brand:"برانڈ",icon:"تصویر",sales:"اوسط یومیہ فروخت (یونٹ)",kRisk:"وقت پر نہ بکنے والے یونٹ",topSell:"سب سے زیادہ بکنے والے (یونٹ/دن)",riskTitle:"فروخت بمقابلہ میعاد: خطرے میں اسٹاک",cSales:"فروخت (7 دن)",cRisk:"خطرہ",perDay:"دن"},
+es:{tag:"Caducidad y envío",nDash:"Panel",nAdd:"Añadir lote",nDisp:"Caducidad y envío",reset:"Restablecer datos de ejemplo",dSub:"El estado del stock de un vistazo.",byStatus:"Stock por estado de caducidad",recent:"Envíos recientes",aSub:"Registra un nuevo lote de stock.",xSub:"Encuentra stock próximo a caducar y envíalo.",product:"Producto",qty:"Cantidad",expiry:"Fecha de caducidad",register:"Registrar lote",within:"Caduca en",days:"días",showAll:"Mostrar todos los lotes",kBatches:"Lotes totales",kUnits:"Unidades en stock",kNear:"Caduca pronto",kExp:"Caducados",expired:"Caducado",critical:"Crítico",soon:"Caduca pronto",ok:"Fresco",cProd:"Producto",cQty:"Cant.",cExp:"Caduca",cLeft:"Días restantes",cSt:"Estado",cDisp:"Enviar",btn:"Enviar",none:"No hay lotes en este plazo.",noLog:"Aún no se ha enviado nada.",dl:"{n} días",today:"Hoy",ago:"hace {n} días",added:"Lote registrado.",bad:"Indica producto, una cantidad de 1 o más y la fecha de caducidad.",over:"No se pueden enviar {n} unidades: solo hay {m} en este lote.",inv:"Indica una cantidad de 1 o más.",done:"Enviadas {n} × {p}. Restan: {r}.",units:"unidades",brand:"Marca",icon:"Imagen",sales:"Ventas medias por día (unidades)",kRisk:"Unidades que no se venderán a tiempo",topSell:"Más vendidos (uds/día)",riskTitle:"Ventas vs caducidad: stock en riesgo",cSales:"Ventas (7 días)",cRisk:"En riesgo",perDay:"día"}};
+let lang="en";
+const t=(k,o={})=>(T[lang][k]||T.en[k]||k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
+
+/* ---------- StockBatch class ---------- */
+class StockBatch{
+ constructor(product,quantity,expiry,id,brand,icon,sales){this.id=id||++SEQ;this.product=product;this.quantity=quantity;this.expiry=expiry;this.brand=brand||"—";this.icon=icon||"🛒";this.sales=sales||[0,0,0,0,0,0,0];this.cat="General";this.rec=quantity;this.out=0;this.wo=0;this.q=""}
+ locked(){return this.q?"Quarantined":(this.daysLeft()<0&&TH.lock)?"Expired":""}
+ avg(){return this.sales.reduce((a,b)=>a+b,0)/7}
+ atRisk(){const d=this.daysLeft();return d<0?this.quantity:Math.max(0,Math.ceil(this.quantity-this.avg()*d))} // units that will not sell before expiry
+ daysLeft(){const a=new Date(this.expiry+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)}
+ status(){const d=this.daysLeft();return d<0?"expired":d<=TH.crit?"critical":d<=TH.soon?"soon":"ok"}
+ dispatch(n){ // never dispatch more than the batch holds
+  if(!Number.isInteger(n)||n<1)return{ok:false,msg:t("inv")};
+  if(n>this.quantity)return{ok:false,msg:t("over",{n,m:this.quantity})};
+  this.quantity-=n;this.out+=n;return{ok:true}}
+}
+/* ---------- store ---------- */
+const iso=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString("en-CA")};
+const CAT={"Milk 1L":"Dairy","Paneer":"Dairy","Curd Cups":"Dairy","Butter 500g":"Dairy","Bread Loaf":"Bakery","Basmati Rice":"Grains & Pulses","Toor Dal":"Grains & Pulses","Mango Juice":"Beverages","Yogurt Drink":"Beverages","Biscuits":"Snacks"};
+const sample=()=>[["Milk 1L","Amul","🥛",120,2,[48,52,45,60,55,50,58]],["Paneer","Mother Dairy","🧀",60,5,[8,10,9,7,11,9,10]],["Curd Cups","Nestlé","🥛",90,-1,[14,12,15,13,12,16,14]],["Bread Loaf","Britannia","🍞",75,3,[30,28,35,33,29,31,36]],["Basmati Rice","India Gate","🍚",400,180,[18,22,20,19,25,21,23]],["Toor Dal","Tata Sampann","🫘",250,90,[10,12,9,11,13,10,12]],["Mango Juice","Real","🧃",140,12,[6,5,7,4,6,5,5]],["Butter 500g","Amul","🧈",45,24,[5,6,4,5,6,5,6]],["Yogurt Drink","Yakult","🧃",80,7,[4,3,5,4,3,4,3]],["Biscuits","Parle","🍪",300,45,[35,40,38,42,36,39,41]]].concat([["Milk 1L","Amul","🥛",80,9,[48,52,45,60,55,50,58]]]).map(([p,br,ic,q,o,s])=>{const b=new StockBatch(p,q,iso(o),0,br,ic,s);b.cat=CAT[p]||"General";return b});
+let batches=[],log=[],days=7,showAll=false,SEQ=100,TH={crit:3,soon:7,min:1,lock:true},audit=[],cur="",staff=[["STF-101","Ravi Kumar","Warehouse Manager","9876543210"],["STF-102","Anita Reddy","Dispatch Officer","9123456780"],["STF-103","Imran Khan","Quality Inspector","9988776655"]].map(([code,name,role,ph])=>({code,name,role,ph}));
+function load(){try{const s=JSON.parse(localStorage.getItem("ft3"));if(s){batches=s.b.map(x=>Object.assign(new StockBatch(x.product,x.quantity,x.expiry,x.id,x.brand,x.icon,x.sales),{cat:x.cat,rec:x.rec,out:x.out,wo:x.wo,q:x.q}));SEQ=Math.max(100,...batches.map(b=>b.id));TH=s.th||TH;audit=s.a||[];staff=s.st||staff;log=s.l;lang=s.g||"en";return}}catch(e){}batches=sample();log=[]}
+function save(){try{localStorage.setItem("ft3",JSON.stringify({b:batches,l:log,g:lang,th:TH,a:audit,st:staff}))}catch(e){}}
+function toast(m,err){const e=document.getElementById("toast");e.textContent=m;e.className="show"+(err?" err":"");clearTimeout(toast.h);toast.h=setTimeout(()=>e.className="",3200)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const left=d=>d<0?t("ago",{n:-d}):d===0?t("today"):t("dl",{n:d});
+const tile=b=>`<div class="pt"><span class="ic" style="background:hsl(${[...b.product].reduce((a,c)=>a+c.charCodeAt(0),0)%360} 70% 50%/.2)">${b.icon}</span><span><b>${esc(b.product)}</b><small>${esc(b.brand)}</small></span></div>`;
+const spark=a=>{const m=Math.max(...a,1),p=a.map((v,i)=>`${i*11+1},${22-v/m*20}`).join(" ");return `<svg width="68" height="24" viewBox="0 0 68 24"><polyline points="${p}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round"/></svg>`};
+
+/* ---------- render ---------- */
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ur"?"rtl":"ltr";$("lang").value=lang;
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));render()}
+function render(){
+ const act=batches.filter(b=>b.quantity>0),c={expired:0,critical:0,soon:0,ok:0};act.forEach(b=>c[b.status()]++);
+ const units=act.reduce((s,b)=>s+b.quantity,0);
+ $("kpis").innerHTML=`<div class="card kpi"><b>${act.length}</b><span>${t("kBatches")}</span></div><div class="card kpi g"><b>${units}</b><span>${t("kUnits")}</span></div><div class="card kpi a"><b>${c.critical+c.soon}</b><span>${t("kNear")}</span></div><div class="card kpi r"><b>${c.expired}</b><span>${t("kExp")}</span></div><div class="card kpi r"><b>${act.reduce((s,b)=>s+b.atRisk(),0)}</b><span>${t("kRisk")}</span></div>`;
+ $("top").innerHTML=[...act].sort((a,b)=>b.avg()-a.avg()).slice(0,5).map((b,_,r)=>`<div class="bar" style="grid-template-columns:150px 1fr 40px"><span>${b.icon} ${esc(b.product)}</span><i style="width:${b.avg()/Math.max(1,r[0].avg())*100}%;background:var(--brand)"></i><b>${Math.round(b.avg())}</b></div>`).join("");
+ const rk=act.filter(b=>b.atRisk()>0).sort((a,b)=>b.atRisk()-a.atRisk()).slice(0,5);
+ $("risk").innerHTML=rk.length?rk.map(b=>`<div class="mini">${tile(b)}<span class="tag t-${b.status()}">${b.atRisk()} ${t("units")}</span></div>`).join(""):`<div class="empty">${t("none")}</div>`;
+ const mx=Math.max(1,...Object.values(c)),col={expired:"var(--red)",critical:"var(--red)",soon:"var(--amb)",ok:"var(--grn)"};
+ $("bars").innerHTML=Object.keys(c).map(k=>`<div class="bar"><span>${t(k)}</span><i style="width:${c[k]/mx*100}%;background:${col[k]}"></i><b>${c[k]}</b></div>`).join("");
+ $("log").innerHTML=log.length?log.slice(0,6).map(l=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(l.p)}</b> – ${l.n} ${t("units")} <span style="color:var(--mute)">(${l.d})</span></div>`).join(""):`<div class="empty">${t("noLog")}</div>`;
+ document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",+x.dataset.d===days));
+ if(document.activeElement!==$("days"))$("days").value=days;dash2();others();
+ const rows=batches.filter(b=>b.quantity>0&&(showAll||b.daysLeft()<=days)).sort((a,b)=>a.daysLeft()-b.daysLeft());
+ $("tbl").innerHTML=rows.length?`<table><thead><tr><th>${t("cProd")}</th><th>${t("cQty")}</th><th>${t("cExp")}</th><th>${t("cLeft")}</th><th>${t("cSales")}</th><th>${t("cRisk")}</th><th>${t("cSt")}</th><th>${t("cDisp")}</th></tr></thead><tbody>${rows.map(b=>`<tr><td>${tile(b)}</td><td>${b.quantity}</td><td>${b.expiry}</td><td>${left(b.daysLeft())}</td><td>${spark(b.sales)}<br><small>${b.avg().toFixed(1)}/${t("perDay")}</small></td><td><b style="color:${b.atRisk()?"var(--red)":"var(--grn)"}">${b.atRisk()}</b></td><td><span class="tag t-${b.status()}">${t(b.status())}</span>${b.locked()?` <span class="lock" title="${b.locked()}">🔒</span>`:""}</td><td><input class="dq" type="number" min="1" id="d${b.id}" placeholder="${Math.min(b.atRisk(),b.quantity)||""}" aria-label="${t("qty")}"> <button class="b" data-id="${b.id}">${t("btn")}</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${t("none")}</div>`}
+function view(v){["dash","add","disp","led","quar","aud","th","stf"].forEach(x=>{$("v-"+x).hidden=x!==v});document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n.dataset.v===v))}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>view(n.dataset.v));
+$("lang").onchange=e=>{lang=e.target.value;save();applyLang()};
+$("theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+$("reset").onclick=()=>{if(!cur)return toast("Sign in with a staff code first.",1);batches=sample();log=[];audit=[];TH={crit:3,soon:7,min:1,lock:true};note("SETTINGS","Sample data and thresholds reset");save();render()};
+$("save").onclick=()=>{if(!gate("aerr"))return;const p=$("p").value.trim(),q=parseInt($("q").value,10),e=$("e").value;
+ const er=vAdd();if(er.length){err("aerr",er);note("REJECTED","Batch registration rejected: "+er.join(" "));save();render();return toast(t("bad"),1)}err("aerr",[]);
+ {const b=new StockBatch(p,q,e,0,$("br").value.trim(),$("ic").value,Array(7).fill(parseFloat($("sl").value)||0));b.cat=$("ct").value;batches.push(b);note("REGISTER",`Batch #${b.id} registered: ${p} × ${q}, expiry ${e}`)}save();render();$("p").value=$("q").value=$("e").value="";toast(t("added"))};
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{days=+c.dataset.d;render()});
+$("days").oninput=e=>{const v=parseInt(e.target.value,10);if(v>=0){days=v;render()}};
+$("all").onchange=e=>{showAll=e.target.checked;render()};
+$("tbl").onclick=e=>{const id=e.target.dataset.id;if(!id)return;if(!gate("derr"))return;
+ const b=batches.find(x=>String(x.id)===id),raw=$("d"+id).value.trim(),n=parseInt(raw,10),bad="Enter a whole number of 1 or more (no decimals, letters or negatives).",pre=b.locked()?chk(b,n):(raw===""||!/^\d+$/.test(raw)?bad:chk(b,n)),r=pre?{ok:false,msg:pre}:b.dispatch(n);
+ if(!r.ok){err("derr",[r.msg]);note("REJECTED",`Dispatch rejected for #${b.id} ${b.product}: ${r.msg}`);save();render();return toast(r.msg,1)}err("derr",[]);note("DISPATCH",`Dispatched ${n} × ${b.product} from #${b.id}. Remaining: ${b.quantity}`);
+ log.unshift({p:b.product,n,d:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})});
+ save();render();toast(t("done",{n,p:b.product,r:b.quantity}))};
+
+const now=()=>new Date().toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+function note(ty,m,x){audit.unshift(Object.assign({t:now(),ty,m,u:cur||"—"},x||{}));if(audit.length>300)audit.pop()}
+function err(id,list){const e=$(id);e.innerHTML=list.map(x=>"• "+esc(x)).join("<br>");e.classList.toggle("on",list.length>0)}
+function vAdd(){const e=[],p=$("p").value.trim(),q=$("q").value.trim(),d=$("e").value,s=$("sl").value.trim();
+ if(!/^[\p{L}\p{N} .,&'()\-]{2,60}$/u.test(p))e.push("Product name must be 2–60 characters (letters, numbers, spaces).");
+ if(!/^\d+$/.test(q)||+q<1||+q>100000)e.push("Quantity must be a whole number between 1 and 100,000.");
+ if(!d)e.push("Choose an expiry date.");else{const x=new Date(d+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);if(isNaN(x))e.push("Expiry date is not valid.");else if(x<n)e.push("Expiry date is in the past: expired stock cannot be registered.");else if(x>new Date(n.getFullYear()+5,n.getMonth(),n.getDate()))e.push("Expiry date is more than 5 years away: check for a typing mistake.")}
+ if(s!==""&&(!(+s>=0)||+s>10000))e.push("Average daily sales must be a number from 0 to 10,000.");
+ return e}
+function chk(b,n){const l=b.locked();if(l)return `Batch #${b.id} is locked (${l}). Handle it in Quarantine & spoilage instead.`;
+ if(b.daysLeft()<TH.min)return `Batch #${b.id} has ${b.daysLeft()} day(s) left, below the minimum dispatch shelf-life of ${TH.min} day(s).`;
+ const f=batches.filter(x=>x.product===b.product&&x.quantity>0&&!x.locked()&&x.daysLeft()<b.daysLeft()).sort((a,c)=>a.daysLeft()-c.daysLeft())[0];
+ if(f)return `FEFO rule: batch #${f.id} of ${b.product} expires earlier (${f.expiry}). Dispatch it first.`;return ""}
+function dash2(){const act=batches.filter(b=>b.quantity>0);
+ const bk=[["Expired",d=>d<0,"var(--red)"],["0–3 d",d=>d>=0&&d<=3,"var(--red)"],["4–7 d",d=>d>3&&d<=7,"var(--amb)"],["8–14 d",d=>d>7&&d<=14,"var(--amb)"],["15–30 d",d=>d>14&&d<=30,"var(--brand)"],["31–90 d",d=>d>30&&d<=90,"var(--brand)"],["90+ d",d=>d>90,"var(--grn)"]].map(([l,f,c])=>[l,act.filter(b=>f(b.daysLeft())).reduce((s,b)=>s+b.quantity,0),c]);
+ const mx=Math.max(1,...bk.map(x=>x[1]));
+ $("hor").innerHTML=`<div class="col">${bk.map(([l,n,c])=>`<div><b>${n}</b><i style="height:${n/mx*110}px;background:${c}"></i>${l}</div>`).join("")}</div>`;
+ const f=act.filter(b=>!b.locked()).sort((a,b)=>a.daysLeft()-b.daysLeft()).slice(0,6);
+ $("fq").innerHTML=f.map((b,i)=>`<div class="mini"><b style="width:22px">${i+1}</b>${tile(b)}<span class="tag t-${b.status()}">${left(b.daysLeft())}</span></div>`).join("")||`<div class="empty">Nothing to dispatch.</div>`;
+ const g={};act.forEach(b=>{const x=g[b.cat]=g[b.cat]||{u:0,r:0};x.u+=b.quantity;x.r+=b.atRisk()});
+ $("cat").innerHTML=Object.entries(g).sort((a,b)=>b[1].r/b[1].u-a[1].r/a[1].u).map(([k,v])=>{const p=Math.round(v.r/v.u*100);return `<div class="bar" style="grid-template-columns:150px 1fr 150px"><span>${esc(k)}</span><i style="width:${Math.max(p,2)}%;background:${p>40?"var(--red)":p>15?"var(--amb)":"var(--grn)"}"></i><b>${v.r}/${v.u} (${p}%)</b></div>`}).join("")}
+function others(){
+ const q=($("lq").value||"").toLowerCase(),L=batches.filter(b=>(b.product+b.brand+b.cat+b.id).toLowerCase().includes(q)),S=k=>L.reduce((s,b)=>s+b[k],0);
+ $("led").innerHTML=`<table><thead><tr><th>Batch</th><th>Product</th><th>Category</th><th>Expiry</th><th>Received</th><th>Dispatched</th><th>Written off</th><th>On hand</th><th>State</th></tr></thead><tbody>${L.map(b=>`<tr><td>#${b.id}</td><td>${tile(b)}</td><td>${esc(b.cat)}</td><td>${b.expiry}</td><td>${b.rec}</td><td>${b.out}</td><td>${b.wo}</td><td><b>${b.quantity}</b></td><td>${b.locked()?`<span class="tag t-expired">🔒 ${b.locked()}</span>`:b.quantity?`<span class="tag t-${b.status()}">${t(b.status())}</span>`:"Cleared"}</td></tr>`).join("")}<tr><td colspan="4"><b>Total</b></td><td><b>${S("rec")}</b></td><td><b>${S("out")}</b></td><td><b>${S("wo")}</b></td><td><b>${S("quantity")}</b></td><td></td></tr></tbody></table>`;
+ const A=batches.filter(b=>b.quantity>0&&(b.q||b.daysLeft()<0||b.status()==="critical"));
+ $("qt").innerHTML=A.length?`<table><thead><tr><th>Batch</th><th>Product</th><th>Qty</th><th>Expires</th><th>State</th><th>Actions</th></tr></thead><tbody>${A.map(b=>`<tr><td>#${b.id}</td><td>${tile(b)}</td><td>${b.quantity}</td><td>${b.expiry} (${left(b.daysLeft())})</td><td>${b.q?`<span class="tag t-soon">Quarantined: ${esc(b.q)}</span>`:`<span class="tag t-${b.status()}">${t(b.status())}</span>`}</td><td>${b.q?`<button class="b g btn-s" data-a="rel" data-id="${b.id}">Release</button> `:`<button class="b g btn-s" data-a="qua" data-id="${b.id}">Quarantine</button> `}<button class="b btn-s" data-a="wo" data-id="${b.id}">Write off</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">No batches need attention.</div>`;
+ const W=audit.filter(x=>x.ty==="WRITE-OFF");
+ $("sp").innerHTML=W.length?`<table><thead><tr><th>Time</th><th>Batch</th><th>Product</th><th>Units</th><th>Reason</th></tr></thead><tbody>${W.map(x=>`<tr><td>${x.t}</td><td>#${x.id}</td><td>${esc(x.p)}</td><td>${x.n}</td><td>${esc(x.r)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">No spoilage recorded.</div>`;
+ const TC={STAFF:"ok","SIGN-IN":"ok","SIGN-OUT":"soon",DISPATCH:"ok",REGISTER:"ok",RELEASE:"ok",SETTINGS:"ok",QUARANTINE:"soon","WRITE-OFF":"expired",REJECTED:"critical"};
+ $("au").innerHTML=audit.length?`<table><thead><tr><th>Time</th><th>Staff</th><th>Event</th><th>Details</th></tr></thead><tbody>${audit.map(a=>`<tr><td>${a.t}</td><td>${esc(a.u||"—")}</td><td><span class="tag t-${TC[a.ty]}">${a.ty}</span></td><td>${esc(a.m)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">No activity yet.</div>`;
+ if(!$("v-th").contains(document.activeElement)){$("th1").value=TH.crit;$("th2").value=TH.soon;$("th3").value=TH.min;$("th4").checked=TH.lock}
+ const m=me();$("who").textContent=m?`👤 ${m.name} · ${m.role}`:"Not signed in";$("signin").textContent=m?"Sign out":"Sign in";$("opc").style.display=m?"none":"";
+ $("stl").innerHTML=`<table style="min-width:520px"><thead><tr><th>Code</th><th>Name</th><th>Role</th><th>Mobile</th></tr></thead><tbody>${staff.map(s=>`<tr><td><b>${s.code}</b></td><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${s.ph}</td></tr>`).join("")}</tbody></table>`}
+$("lq").oninput=render;
+$("qt").onclick=e=>{const a=e.target.dataset.a,b=batches.find(x=>String(x.id)===e.target.dataset.id);if(!a||!b||!gate("qerr"))return;const r=$("qr").value;
+ if(a==="qua"){b.q=r;note("QUARANTINE",`Batch #${b.id} ${b.product} quarantined: ${r}`)}
+ else if(a==="rel"){b.q="";note("RELEASE",`Batch #${b.id} ${b.product} released from quarantine`)}
+ else{note("WRITE-OFF",`Batch #${b.id} ${b.product}: ${b.quantity} units written off (${r})`,{p:b.product,n:b.quantity,r,id:b.id});b.wo+=b.quantity;b.quantity=0;b.q=""}
+ save();render()};
+$("thsave").onclick=()=>{if(!gate("therr"))return;const v=["th1","th2","th3"].map(i=>$(i).value.trim()),er=[];
+ if(!v.every(x=>/^\d+$/.test(x)))er.push("All thresholds must be whole numbers of 0 or more.");
+ else{const[c,s,m]=v.map(Number);if(c>=s)er.push("Critical days must be smaller than Expiring-soon days.");if(s>365)er.push("Expiring-soon days cannot exceed 365.");if(m>c)er.push("Minimum dispatch shelf-life cannot exceed the Critical threshold.");
+ if(!er.length){TH={crit:c,soon:s,min:m,lock:$("th4").checked};note("SETTINGS",`Thresholds updated: critical ≤${c}d, soon ≤${s}d, min shelf-life ${m}d, auto-lock expired ${TH.lock?"on":"off"}`)}}
+ err("therr",er);if(er.length)note("REJECTED","Threshold change rejected: "+er.join(" "));save();render();if(!er.length)toast("Thresholds saved.")};
+const me=()=>staff.find(x=>x.code===cur);
+function gate(id){if(cur)return true;const m="Sign in with a valid staff code first (left sidebar).";err(id,[m]);note("REJECTED",m);save();render();toast(m,1);return false}
+$("signin").onclick=()=>{if(cur){note("SIGN-OUT",`${me().name} signed out`);cur="";save();render();return}
+ const c=$("opc").value.trim().toUpperCase(),s=staff.find(x=>x.code===c);
+ if(!/^STF-\d{3,}$/.test(c)||!s){const m=!c?"Enter your staff code.":"Unknown staff code. Codes look like STF-101.";toast(m,1);note("REJECTED","Sign-in failed for code '"+c.slice(0,12)+"'");save();render();return}
+ cur=c;note("SIGN-IN",`${s.name} (${s.role}) signed in`);$("opc").value="";save();render()};
+$("stsave").onclick=()=>{if(!gate("sterr"))return;const n=$("sn").value.trim(),p=$("sp2").value.trim(),er=[];
+ if(me().role!=="Warehouse Manager")er.push("Only a Warehouse Manager can register staff.");
+ if(!/^[\p{L} .'-]{2,60}$/u.test(n))er.push("Name must be 2–60 letters (no digits or symbols).");
+ if(!/^[6-9]\d{9}$/.test(p))er.push("Mobile number must be 10 digits starting with 6, 7, 8 or 9.");else if(staff.some(s=>s.ph===p))er.push("This mobile number is already registered to another staff member.");
+ err("sterr",er);if(er.length){note("REJECTED","Staff registration rejected: "+er.join(" "));save();render();return}
+ const code="STF-"+(Math.max(100,...staff.map(s=>+s.code.slice(4)))+1);staff.push({code,name:n,role:$("sr").value,ph:p});
+ note("STAFF",`Staff registered: ${n} (${$("sr").value}) with code ${code}`);$("sn").value=$("sp2").value="";save();render();toast("Staff code issued: "+code)};
+load();applyLang();
+</script>
+</body>
+</html>
